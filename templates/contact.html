@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center g-5">
+        
+        <div class="col-md-5">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100">
+                <div class="bg-primary p-5 text-center text-white">
+                    <div class="mb-3">
+                        <div class="rounded-circle bg-white d-inline-block p-2 shadow">
+                            <span style="font-size: 4rem;">👨‍💻</span>
+                        </div>
+                    </div>
+                    <h3 class="fw-bold mb-0">Your Name</h3>
+                    <p class="opacity-75 mb-0">AI & Remote Sensing Developer</p>
+                </div>
+                <div class="card-body p-4">
+                    <h6 class="text-uppercase small fw-bold text-muted mb-3">Project Vision</h6>
+                    <p class="text-secondary small">
+                        This platform was engineered to bridge the gap between complex Deep Learning architectures and practical environmental monitoring. By utilizing the <strong>LoveDA dataset</strong>, I aimed to provide a tool that makes satellite imagery accessible and actionable.
+                    </p>
+                    <hr class="my-4">
+                    <div class="d-grid gap-2">
+                        <a href="https://github.com/your-username" class="btn btn-dark rounded-pill">
+                            <i class="fa-brands fa-github me-2"></i>View GitHub
+                        </a>
+                        <a href="https://linkedin.com/in/your-profile" class="btn btn-outline-primary rounded-pill">
+                            <i class="fa-brands fa-linkedin me-2"></i>LinkedIn Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <h2 class="fw-bold mb-3">Get in Touch</h2>
+            <p class="text-muted mb-4">Interested in collaboration or have questions about the ResNet-34 Hybrid model? Drop a message below.</p>
+            
+            <div class="mb-5">
+                <h6 class="text-uppercase small fw-bold text-primary mb-3">Tech Stack Used</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-light text-dark border px-3 py-2">TensorFlow</span>
+                    <span class="badge bg-light text-dark border px-3 py-2">Flask (Python)</span>
+                    <span class="badge bg-light text-dark border px-3 py-2">OpenCV</span>
+                    <span class="badge bg-light text-dark border px-3 py-2">MySQL</span>
+                    <span class="badge bg-light text-dark border px-3 py-2">ResNet-34</span>
+                    <span class="badge bg-light text-dark border px-3 py-2">Bootstrap 5</span>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <form action="mailto:your@email.com" method="post" enctype="text/plain">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Your Name</label>
+                        <input type="text" class="form-control bg-light border-0" placeholder="John Doe">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Email Address</label>
+                        <input type="email" class="form-control bg-light border-0" placeholder="name@example.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Message</label>
+                        <textarea class="form-control bg-light border-0" rows="3" placeholder="How can I help you?"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill shadow-sm">
+                        Send Message <i class="fa-solid fa-paper-plane ms-2"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<style>
+    /* Custom hover effect for skill badges */
+    .badge:hover {
+        background-color: #0d6efd !important;
+        color: white !important;
+        transform: translateY(-2px);
+        transition: all 0.3s ease;
+        cursor: default;
+    }
+    .btn-dark {
+        background: #24292e;
+    }
+</style>
+{% endblock %}

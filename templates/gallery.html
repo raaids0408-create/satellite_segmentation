@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4 animate-fade-in">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold display-6">AI Analysis Gallery</h2>
+        <p class="text-muted mx-auto" style="max-width: 700px;">
+            Explore the intersection of deep learning and remote sensing. Hover over any tile to reveal the 
+            <span class="text-primary fw-bold">ResNet-34 Segmentation Mask</span>.
+        </p>
+    </div>
+
+    <div class="d-flex justify-content-center gap-2 mb-5 flex-wrap">
+        <button class="btn btn-dark btn-sm rounded-pill px-4 filter-btn active">All Results</button>
+        <button class="btn btn-outline-secondary btn-sm rounded-pill px-4 filter-btn">High Urban</button>
+        <button class="btn btn-outline-secondary btn-sm rounded-pill px-4 filter-btn">High Vegetation</button>
+        <button class="btn btn-outline-secondary btn-sm rounded-pill px-4 filter-btn">Water Bodies</button>
+    </div>
+
+    <div class="row g-4" id="galleryGrid">
+        {% for record in records %}
+        <div class="col-xl-4 col-lg-4 col-md-6 gallery-item">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden h-100 gallery-card">
+                
+                <div class="gallery-container position-relative" style="height: 280px; background: #1a1d20; cursor: crosshair; overflow: hidden;">
+                    
+                    <img src="{{ url_for('static', filename='uploads/' + record.image_name) }}" 
+                         class="img-fluid w-100 h-100 position-absolute top-0 start-0" 
+                         style="object-fit: cover; z-index: 1;">
+                    
+                    <img src="{{ url_for('static', filename='results/result_' + record.image_name) }}" 
+                         class="img-fluid w-100 h-100 position-absolute top-0 start-0 mask-img" 
+                         style="object-fit: cover; z-index: 2; opacity: 0; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); filter: brightness(1.1);">
+                    
+                    <div class="overlay-info position-absolute top-0 start-0 w-100 p-3 d-flex justify-content-between align-items-start" style="z-index: 10;">
+                        <span class="badge glass-badge rounded-pill">
+                            <i class="fa-solid fa-eye me-1"></i> Hover to Inspect
+                        </span>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-light rounded-circle shadow-sm" style="width: 30px; height: 30px; padding: 0;" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 small">
+                                <li><a class="dropdown-item" href="{{ url_for('static', filename='results/result_' + record.image_name) }}" download><i class="fa-solid fa-download me-2"></i>Download Mask</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="fa-solid fa-share-nodes me-2"></i>Share Analysis</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="scanline" style="z-index: 5;"></div>
+                </div>
+
+                <div class="card-body bg-white p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0 text-truncate" style="max-width: 70%;" title="{{ record.image_name }}">
+                            {{ record.image_name }}
+                        </h6>
+                        <span class="text-muted extra-small">ID: #{{ record.id }}</span>
+                    </div>
+
+                    <div class="progress mb-3" style="height: 8px; border-radius: 10px; background-color: #f1f1f1;">
+                        <div class="progress-bar bg-danger" style="width: {{ record.urban_percentage }}%" title="Urban"></div>
+                        <div class="progress-bar bg-success" style="width: {{ record.vegetation_percentage }}%" title="Veg"></div>
+                        <div class="progress-bar bg-primary" style="width: {{ record.water_percentage }}%" title="Water"></div>
+                    </div>
+
+                    <div class="row g-2 text-center">
+                        <div class="col-4">
+                            <div class="p-2 rounded-3 bg-light border-bottom border-danger border-2">
+                                <div class="extra-small text-muted">Urban</div>
+                                <div class="fw-bold small">{{ record.urban_percentage }}%</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 rounded-3 bg-light border-bottom border-success border-2">
+                                <div class="extra-small text-muted">Veg</div>
+                                <div class="fw-bold small">{{ record.vegetation_percentage }}%</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 rounded-3 bg-light border-bottom border-primary border-2">
+                                <div class="extra-small text-muted">Water</div>
+                                <div class="fw-bold small">{{ record.water_percentage }}%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .animate-fade-in { animation: fadeIn 0.6s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .extra-small { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .glass-badge {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        font-size: 0.7rem;
+    }
+
+    .gallery-card {
+        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    /* Modern Hover Effects */
+    .gallery-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15) !important;
+    }
+
+    .gallery-card:hover .mask-img {
+        opacity: 1 !important;
+        transform: scale(1.05); /* Slight zoom on mask */
+    }
+
+    .gallery-card:hover .scanline {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.5);
+        box-shadow: 0 0 15px white;
+        animation: scan 2s linear infinite;
+    }
+
+    @keyframes scan {
+        0% { top: 0%; }
+        100% { top: 100%; }
+    }
+
+    .filter-btn {
+        transition: all 0.2s ease;
+        font-weight: 500;
+    }
+
+    .filter-btn.active {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+</style>
+
+<script>
+    // Simple filter logic for visual feedback
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active', 'btn-dark'));
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.add('btn-outline-secondary'));
+            this.classList.add('active', 'btn-dark');
+            this.classList.remove('btn-outline-secondary');
+        });
+    });
+</script>
+{% endblock %}

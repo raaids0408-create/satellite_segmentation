@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center text-center mb-5">
+        <div class="col-md-9">
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-3">Technical Architecture</span>
+            <h1 class="display-5 fw-bold mb-3">Inside the Satellite AI Engine</h1>
+            <p class="lead text-muted">A deep dive into the ResNet-34 + U-Net Hybrid architecture that powers our land-cover segmentation.</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-10">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <h5 class="fw-bold mb-4 text-center text-uppercase small letter-spacing-1">Feature Detection Palette</h5>
+                <div class="row g-3 text-center">
+                    <div class="col">
+                        <div class="p-3 rounded-4 border-top border-4 shadow-sm" style="border-color: #dc3545;">
+                            <span class="fs-4">🏙️</span>
+                            <div class="fw-bold mt-2">Urban</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="p-3 rounded-4 border-top border-4 shadow-sm" style="border-color: #0d6efd;">
+                            <span class="fs-4">💧</span>
+                            <div class="fw-bold mt-2">Water</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="p-3 rounded-4 border-top border-4 shadow-sm" style="border-color: #198754;">
+                            <span class="fs-4">🌳</span>
+                            <div class="fw-bold mt-2">Greenery</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="p-3 rounded-4 border-top border-4 shadow-sm" style="border-color: #6c757d;">
+                            <span class="fs-4">🛣️</span>
+                            <div class="fw-bold mt-2">Roads</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="p-3 rounded-4 border-top border-4 shadow-sm" style="border-color: #ffc107;">
+                            <span class="fs-4">🏜️</span>
+                            <div class="fw-bold mt-2">Barren</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 rounded-4 text-center">
+                <div class="icon-circle bg-primary-subtle text-primary mx-auto mb-3">
+                    <i class="fa-solid fa-microscope fs-4"></i>
+                </div>
+                <h5 class="fw-bold">1. Feature Extraction</h5>
+                <p class="small text-muted">The <strong>ResNet-34 Backbone</strong> scans the image using deep residual layers to identify edges, textures, and geometric shapes like rooftops.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 rounded-4 text-center">
+                <div class="icon-circle bg-success-subtle text-success mx-auto mb-3">
+                    <i class="fa-solid fa-layer-group fs-4"></i>
+                </div>
+                <h5 class="fw-bold">2. U-Net Upsampling</h5>
+                <p class="small text-muted">The <strong>Decoder Bridge</strong> restores the resolution, ensuring that the predicted mask aligns perfectly with the original satellite coordinates.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 rounded-4 text-center">
+                <div class="icon-circle bg-warning-subtle text-warning mx-auto mb-3">
+                    <i class="fa-solid fa-chart-pie fs-4"></i>
+                </div>
+                <h5 class="fw-bold">3. Pixel Statistics</h5>
+                <p class="small text-muted">Our custom Softmax layer classifies every pixel, allowing us to calculate the exact percentage of land cover for your report.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="bg-dark text-white p-5 rounded-4 shadow-lg">
+                <h4 class="fw-bold mb-4 text-primary">Technical Specs</h4>
+                <ul class="list-unstyled">
+                    <li class="mb-3 d-flex align-items-center">
+                        <i class="fa-solid fa-check-circle text-success me-3"></i>
+                        <span><strong>Backbone:</strong> ResNet-34 (Pre-trained on ImageNet)</span>
+                    </li>
+                    <li class="mb-3 d-flex align-items-center">
+                        <i class="fa-solid fa-check-circle text-success me-3"></i>
+                        <span><strong>Input Resolution:</strong> 512x512 pixels (3-Channel RGB)</span>
+                    </li>
+                    <li class="mb-3 d-flex align-items-center">
+                        <i class="fa-solid fa-check-circle text-success me-3"></i>
+                        <span><strong>Optimizer:</strong> Adam with Learning Rate Scheduler</span>
+                    </li>
+                    <li class="mb-0 d-flex align-items-center">
+                        <i class="fa-solid fa-check-circle text-success me-3"></i>
+                        <span><strong>Loss Function:</strong> Categorical Cross-Entropy + Jaccard Index</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .icon-circle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .letter-spacing-1 { letter-spacing: 1.5px; }
+    .bg-primary-subtle { background-color: #e7f1ff; }
+    .bg-success-subtle { background-color: #e6fcf5; }
+    .bg-warning-subtle { background-color: #fff9db; }
+</style>
+{% endblock %}

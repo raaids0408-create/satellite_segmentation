@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+    <div class="text-center mb-5 animate-fade-in">
+        <h2 class="fw-bold display-6">Temporal Change Detection</h2>
+        <p class="text-muted mx-auto" style="max-width: 700px;">
+            Compare land-cover shifts over time. Choose existing records from your history or upload two new images for an on-the-fly delta analysis.
+        </p>
+    </div>
+
+    <form action="/compare" method="post" enctype="multipart/form-data" id="compareForm">
+        <div class="row g-4 justify-content-center">
+            
+            <div class="col-md-5">
+                <div class="card h-100 border-0 shadow-sm rounded-4 bg-light p-3">
+                    <h6 class="fw-bold mb-3 text-primary text-uppercase small">Step 1: Baseline (Past)</h6>
+                    
+                    <ul class="nav nav-pills nav-justified bg-white rounded-pill p-1 mb-3 small" id="pills-tab-past">
+                        <li class="nav-item">
+                            <button class="nav-link active rounded-pill py-1" data-bs-toggle="pill" data-bs-target="#past-archive" type="button">Archive</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link rounded-pill py-1" data-bs-toggle="pill" data-bs-target="#past-upload" type="button">Upload</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="past-archive">
+                            <select class="form-select border-0 shadow-sm" name="past_id">
+                                <option value="">Select from history...</option>
+                                {% for r in records %}
+                                <option value="{{ r.id }}">{{ r.image_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="tab-pane fade" id="past-upload">
+                            <input type="file" class="form-control border-0 shadow-sm" name="past_file" accept="image/*">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-1 d-flex align-items-center justify-content-center">
+                <div class="fw-bold text-muted mt-4 mt-md-0">VS</div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="card h-100 border-0 shadow-sm rounded-4 bg-light p-3">
+                    <h6 class="fw-bold mb-3 text-success text-uppercase small">Step 2: Comparison (Present)</h6>
+                    
+                    <ul class="nav nav-pills nav-justified bg-white rounded-pill p-1 mb-3 small" id="pills-tab-present">
+                        <li class="nav-item">
+                            <button class="nav-link active rounded-pill py-1" data-bs-toggle="pill" data-bs-target="#present-archive" type="button">Archive</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link rounded-pill py-1" data-bs-toggle="pill" data-bs-target="#present-upload" type="button">Upload</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="present-archive">
+                            <select class="form-select border-0 shadow-sm" name="present_id">
+                                <option value="">Select from history...</option>
+                                {% for r in records %}
+                                <option value="{{ r.id }}">{{ r.image_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="tab-pane fade" id="present-upload">
+                            <input type="file" class="form-control border-0 shadow-sm" name="present_file" accept="image/*">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 text-center mt-5">
+                <button type="submit" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow">
+                    <i class="fa-solid fa-magnifying-glass-chart me-2"></i>Execute Change Analysis
+                </button>
+            </div>
+        </div>
+    </form>
+
+    {% if delta_results %}
+    <div class="row justify-content-center mt-5 animate-fade-in">
+        <div class="col-md-11">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="p-4 bg-dark text-white text-center">
+                    <h5 class="fw-bold mb-0">Delta Analysis Report</h5>
+                    <p class="small opacity-75 mb-0">Comparing: {{ delta_results.past_name }} to {{ delta_results.present_name }}</p>
+                </div>
+                
+                <div class="row g-0">
+                    <div class="col-md-4 p-4 text-center border-end">
+                        <div class="small text-muted text-uppercase mb-2">Urban Expansion</div>
+                        {% set u_diff = delta_results.urban_diff %}
+                        <h1 class="display-4 fw-bold {{ 'text-danger' if u_diff > 0 else 'text-success' }}">
+                            {{ '+' if u_diff > 0 }}{{ u_diff }}%
+                        </h1>
+                        <p class="small text-muted">Change in built-up area</p>
+                    </div>
+
+                    <div class="col-md-4 p-4 text-center border-end">
+                        <div class="small text-muted text-uppercase mb-2">Vegetation Change</div>
+                        {% set v_diff = delta_results.veg_diff %}
+                        <h1 class="display-4 fw-bold {{ 'text-success' if v_diff > 0 else 'text-danger' }}">
+                            {{ '+' if v_diff > 0 }}{{ v_diff }}%
+                        </h1>
+                        <p class="small text-muted">Forest/Agriculture delta</p>
+                    </div>
+
+                    <div class="col-md-4 p-4 text-center">
+                        <div class="small text-muted text-uppercase mb-2">Hydrological Shift</div>
+                        {% set w_diff = delta_results.water_diff %}
+                        <h1 class="display-4 fw-bold text-primary">
+                            {{ '+' if w_diff > 0 }}{{ w_diff }}%
+                        </h1>
+                        <p class="small text-muted">Water body surface area</p>
+                    </div>
+                </div>
+                
+                <div class="bg-light p-3 text-center small text-muted">
+                    Analysis generated using ResNet-34 Semantic Segmentation. 
+                    <a href="/history" class="text-decoration-none ms-2">View full logs →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .nav-pills .nav-link { color: #6c757d; font-weight: 600; }
+    .nav-pills .nav-link.active { background-color: #0d6efd; color: white; }
+    .animate-fade-in { animation: fadeIn 0.6s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Analysis Archives</h2>
+            <p class="text-muted small">Review and manage your historical satellite data processing.</p>
+        </div>
+        <div class="search-box">
+            <input type="text" id="historySearch" class="form-control rounded-pill px-4 shadow-sm" 
+                   placeholder="Search filename..." style="width: 280px;">
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info border-0 shadow-sm d-flex align-items-center rounded-4">
+                <span class="me-3 fs-4">📂</span>
+                <div>
+                    <strong>{{ history|length }} Records found in database.</strong>
+                    All percentages are calculated using the ResNet-34 Hybrid engine.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="historyTable">
+                <thead class="bg-light border-bottom">
+                    <tr>
+                        <th class="ps-4">Visualization</th>
+                        <th>Filename</th>
+                        <th>Class Metrics</th>
+                        <th>Processed Date</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in history %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="position-relative">
+                                    <img src="{{ url_for('static', filename='uploads/' + item.image_name) }}" 
+                                         class="rounded shadow-sm border" style="width: 50px; height: 50px; object-fit: cover;">
+                                    <span class="badge bg-dark position-absolute bottom-0 start-0 small" style="font-size: 8px;">IMG</span>
+                                </div>
+                                <div class="position-relative">
+                                    <img src="{{ url_for('static', filename='results/result_' + item.image_name) }}" 
+                                         class="rounded shadow-sm border" style="width: 50px; height: 50px; object-fit: cover;">
+                                    <span class="badge bg-primary position-absolute bottom-0 start-0 small" style="font-size: 8px;">MASK</span>
+                                </div>
+                            </div>
+                        </td>
+                        
+                        <td>
+                            <div class="fw-bold text-dark">{{ item.image_name }}</div>
+                            <span class="text-muted extra-small">ID: #{{ item.id }}</span>
+                        </td>
+
+                        <td style="min-width: 200px;">
+                            <div class="small mb-1 d-flex justify-content-between">
+                                <span>Urban / Veg</span>
+                                <span class="fw-bold">{{ item.urban_percentage }}% | {{ item.vegetation_percentage }}%</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-danger" style="width: {{ item.urban_percentage }}%"></div>
+                                <div class="progress-bar bg-success" style="width: {{ item.vegetation_percentage }}%"></div>
+                            </div>
+                        </td>
+
+                        <td class="text-muted small">
+                            {{ item.created_at or "2026-03-27" }}
+                        </td>
+
+                        <td class="text-end pe-4">
+                            <div class="btn-group shadow-sm rounded">
+                                <a href="{{ url_for('static', filename='results/result_' + item.image_name) }}" 
+                                   download class="btn btn-white btn-sm border" title="Download Report">
+                                    ↓
+                                </a>
+                                <a href="{{ url_for('delete_record', record_id=item.id) }}" 
+                                   class="btn btn-white btn-sm border text-danger" 
+                                   onclick="return confirm('Permanently delete this analysis?')" title="Delete">
+                                    🗑️
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <div class="text-muted">No history found.</div>
+                            <a href="/" class="btn btn-primary btn-sm mt-2">Start First Analysis</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .extra-small { font-size: 10px; }
+    .table thead th { font-weight: 600; text-transform: uppercase; font-size: 0.7rem; color: #8898aa; letter-spacing: 0.5px; }
+    .btn-white { background: #fff; color: #525f7f; }
+    .btn-white:hover { background: #f8f9fe; }
+    .progress { background-color: #e9ecef; }
+</style>
+
+<script>
+    // Live Search Logic
+    document.getElementById('historySearch').addEventListener('keyup', function() {
+        let val = this.value.toLowerCase();
+        let rows = document.querySelectorAll('#historyTable tbody tr');
+        
+        rows.forEach(row => {
+            let text = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+            row.style.display = text.includes(val) ? "" : "none";
+        });
+    });
+</script>
+{% endblock %}

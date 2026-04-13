@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="text-center mb-5 animate-fade-in">
+    <div class="d-inline-block px-3 py-1 rounded-pill bg-primary-subtle text-primary fw-bold mb-3 small">
+        🚀 Powered by ResNet-34 Hybrid Architecture
+    </div>
+    <h1 class="display-4 fw-bold">Satellite Land-Cover AI</h1>
+    <p class="text-secondary mx-auto" style="max-width: 600px;">
+        High-precision semantic segmentation for urban planning, environmental monitoring, and water detection.
+    </p>
+</div>
+
+<div class="row justify-content-center mb-5">
+    <div class="col-md-8">
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+            
+            <ul class="nav nav-pills nav-justified bg-light p-2" id="pills-tab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active rounded-3 fw-bold" id="pills-upload-tab" data-bs-toggle="pill" data-bs-target="#pills-upload" type="button" role="tab">
+                        <i class="fa-solid fa-file-arrow-up me-2"></i>File Upload
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-3 fw-bold" id="pills-map-tab" data-bs-toggle="pill" data-bs-target="#pills-map" type="button" role="tab">
+                        <i class="fa-solid fa-location-dot me-2"></i>Map Coordinates
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="pills-tabContent">
+                <div class="tab-pane fade show active" id="pills-upload" role="tabpanel">
+                    <div class="card-body p-5 text-center" id="drop-zone">
+                        <form action="/predict" method="post" enctype="multipart/form-data" id="upload-form">
+                            <div class="upload-icon mb-3">
+                                <i class="fa-solid fa-cloud-arrow-up display-3 text-primary opacity-50"></i>
+                            </div>
+                            <h5 class="fw-bold">Upload Satellite Image</h5>
+                            <p class="text-muted small mb-4">Drag and drop your JPG or PNG file here, or click to browse</p>
+                            
+                            <div class="d-flex justify-content-center">
+                                <div class="input-group" style="max-width: 450px;">
+                                    <input type="file" name="file" id="file-input" class="form-control rounded-start-pill" required>
+                                    <button class="btn btn-primary px-5 rounded-end-pill fw-bold" type="submit" id="analyze-btn">
+                                        <span id="btn-text">Start Analysis</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="pills-map" role="tabpanel">
+                    <div class="card-body p-5">
+                        <form action="/fetch_coords" method="post" id="coord-form">
+                            <h5 class="fw-bold text-center mb-4">Analyze via Global Coordinates (ESRI)</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Latitude</label>
+                                    <input type="number" step="any" name="lat" class="form-control rounded-3" placeholder="e.g. 25.1124" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Longitude</label>
+                                    <input type="number" step="any" name="lng" class="form-control rounded-3" placeholder="e.g. 55.1390" required>
+                                </div>
+                                <div class="col-12 mt-3">
+                                    <label class="form-label small fw-bold d-flex justify-content-between">
+                                        <span>Zoom Level (Satellite Detail)</span>
+                                        <span id="zoomVal" class="text-primary fw-bold">18</span>
+                                    </label>
+                                    <input type="range" name="zoom" class="form-range" min="15" max="19" step="1" value="18" id="zoomRange">
+                                    <div class="d-flex justify-content-between small text-muted">
+                                        <span>Neighborhood</span>
+                                        <span>High Resolution</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-center mt-4">
+                                <button class="btn btn-dark w-100 rounded-pill fw-bold py-2 shadow-sm" type="submit">
+                                    <i class="fa-solid fa-satellite me-2"></i>Fetch & Analyze Location
+                                </button>
+                                <p class="text-muted mt-2 mb-0" style="font-size: 11px;">Powered by ESRI World Imagery Tile Service</p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="processing-overlay" class="d-none text-center p-5">
+                <div class="spinner-grow text-primary mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+                <h4 class="fw-bold">AI Engine Processing...</h4>
+                <p class="text-muted">Running ResNet-34 Feature Extraction & Pixel Classification</p>
+                <div class="progress mt-4 mx-auto" style="max-width: 400px; height: 10px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if img_name %}
+<hr class="my-5 opacity-25">
+
+<div class="animate-fade-in">
+    <div class="text-center mb-4">
+        <span class="badge bg-success px-3 py-2 rounded-pill shadow-sm">Analysis Complete</span>
+        <h3 class="fw-bold mt-2">Visual Segmentation Results</h3>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                <div class="bg-dark text-white p-2 text-center small fw-bold">SOURCE SATELLITE TILE</div>
+                <div class="p-3 text-center">
+                    <img src="{{ url_for('static', filename='uploads/'+img_name) }}" class="img-fluid rounded-3 shadow-sm border w-100" style="max-height: 400px; object-fit: contain;">
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                <div class="bg-primary text-white p-2 text-center small fw-bold">AI GENERATED MASK</div>
+                <div class="p-3 text-center">
+                    <img src="{{ url_for('static', filename='results/'+mask_name) }}" class="img-fluid rounded-3 shadow-sm border w-100" style="max-height: 400px; object-fit: contain;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if stats %}
+    <div class="row justify-content-center">
+        <div class="col-md-11">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+                <div class="p-4 border-bottom bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Land Cover Distribution Report</h5>
+                    <a href="{{ url_for('static', filename='results/'+mask_name) }}" download class="btn btn-dark btn-sm rounded-pill px-3">
+                        <i class="fa-solid fa-file-arrow-down me-2"></i>Export Mask
+                    </a>
+                </div>
+                
+                <div class="p-4">
+                    <div class="row g-3 text-center">
+                        <div class="col-lg-2 col-md-4 col-6">
+                            <div class="p-3 rounded-4 border-top border-4 bg-light shadow-sm" style="border-color: #dc3545;">
+                                <div class="small text-muted mb-1 text-uppercase fw-bold" style="font-size: 10px;">Urban</div>
+                                <div class="h4 fw-bold mb-0 text-danger">{{ stats.urban }}%</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-6">
+                            <div class="p-3 rounded-4 border-top border-4 bg-light shadow-sm" style="border-color: #0d6efd;">
+                                <div class="small text-muted mb-1 text-uppercase fw-bold" style="font-size: 10px;">Water</div>
+                                <div class="h4 fw-bold mb-0 text-primary">{{ stats.water }}%</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-6">
+                            <div class="p-3 rounded-4 border-top border-4 bg-light shadow-sm" style="border-color: #198754;">
+                                <div class="small text-muted mb-1 text-uppercase fw-bold" style="font-size: 10px;">Vegetation</div>
+                                <div class="h4 fw-bold mb-0 text-success">{{ stats.vegetation }}%</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-6">
+                            <div class="p-3 rounded-4 border-top border-4 bg-light shadow-sm" style="border-color: #6c757d;">
+                                <div class="small text-muted mb-1 text-uppercase fw-bold" style="font-size: 10px;">Roads</div>
+                                <div class="h4 fw-bold mb-0 text-secondary">{{ stats.road }}%</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-6">
+                            <div class="p-3 rounded-4 border-top border-4 bg-light shadow-sm" style="border-color: #ffc107;">
+                                <div class="small text-muted mb-1 text-uppercase fw-bold" style="font-size: 10px;">Barren</div>
+                                <div class="h4 fw-bold mb-0 text-warning">{{ stats.barren }}%</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-12">
+                            <div class="p-3 rounded-4 bg-primary text-white shadow-sm h-100 d-flex flex-column justify-content-center">
+                                <div class="small opacity-75 fw-bold" style="font-size: 10px;">MODEL RELIABILITY</div>
+                                <div class="h5 fw-bold mb-0">ResNet-34</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<style>
+    .nav-pills .nav-link.active {
+        background-color: #0d6efd;
+    }
+    .nav-pills .nav-link {
+        color: #6c757d;
+        border-radius: 0;
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    #drop-zone {
+        transition: all 0.3s ease;
+        border: 2px dashed transparent;
+    }
+
+    #drop-zone.dragover {
+        background-color: #f0f7ff;
+        border-color: #0d6efd;
+    }
+
+    .upload-icon i {
+        transition: transform 0.3s ease;
+    }
+
+    #drop-zone:hover .upload-icon i {
+        transform: scale(1.1);
+        color: #0d6efd !important;
+        opacity: 1 !important;
+    }
+
+    .form-control:focus {
+        box-shadow: none;
+        border-color: #0d6efd;
+    }
+</style>
+
+<script>
+    const formUpload = document.getElementById('upload-form');
+    const formCoord = document.getElementById('coord-form');
+    const overlay = document.getElementById('processing-overlay');
+    const dropZone = document.getElementById('drop-zone');
+    const zoomRange = document.getElementById('zoomRange');
+    const zoomVal = document.getElementById('zoomVal');
+
+    // Update zoom label
+    zoomRange.addEventListener('input', function() {
+        zoomVal.innerText = this.value;
+    });
+
+    // Unified loading state
+    function showLoading() {
+        document.getElementById('pills-tabContent').classList.add('d-none');
+        document.getElementById('pills-tab').classList.add('d-none');
+        overlay.classList.remove('d-none');
+    }
+
+    formUpload.addEventListener('submit', showLoading);
+    formCoord.addEventListener('submit', showLoading);
+
+    // Drag and Drop Logic
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+        });
+    });
+</script>
+
+{% endblock %}
